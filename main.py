@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, Path
 import json
 
 app = FastAPI()
@@ -30,8 +30,16 @@ def get_students():
 
 
 @app.get("/student/{student_id}")
-def get_student_by_id(student_id):
+def get_student_by_id(
+    student_id: str = Path(..., description="The Id of the student", examples=["S001"]),
+):
     # return load_data_by_id(student_id=student_id)
     # OR
     data = load_data()
+
+    if student_id not in data:
+        raise HTTPException(
+            status_code=404, detail=f"Student with ID: {student_id} does not exist."
+        )
+
     return data[student_id]
