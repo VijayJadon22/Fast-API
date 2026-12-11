@@ -31,7 +31,7 @@ def get_students():
 
 @app.get("/student/{student_id}")
 def get_student_by_id(
-    student_id: str = Path(..., description="The Id of the student", examples=["S001"]),
+    student_id: str = Path(..., description="The Id of the student", example="S001"),
 ):
     # return load_data_by_id(student_id=student_id)
     # OR
