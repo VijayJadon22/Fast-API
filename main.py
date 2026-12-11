@@ -43,3 +43,17 @@ def get_student_by_id(
         )
 
     return data[student_id]
+
+
+@app.get("/filter")
+def filter_student(course: str = None):
+    data = load_data()
+
+    if course is None:
+        return data
+    filtered_students = {}
+    for student_id, info in data.items():
+        if info["course"].lower() == course.lower():
+            filtered_students[student_id] = info
+
+    return filtered_students
