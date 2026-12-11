@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException, Path
+from fastapi import FastAPI, HTTPException, Path, Query
 import json
 
 app = FastAPI()
@@ -46,7 +46,11 @@ def get_student_by_id(
 
 
 @app.get("/filter")
-def filter_student(course: str = None):
+def filter_student(
+    course: str = Query(
+        None, description="Show only students in this course", example="Python"
+    ),
+):
     data = load_data()
 
     if course is None:
