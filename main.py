@@ -68,7 +68,16 @@ SORT_ORDER = ["asc", "desc"]
 
 
 @app.get("/sort")
-def sort_students(sort_by: str, order: str):
+def sort_students(
+    sort_by: str = Query(
+        None,
+        description="The field by which students should be sorted",
+        example="marks",
+    ),
+    order: str = Query(
+        None, description="The order in which student should be sorted", example="asc"
+    ),
+):
     if sort_by.lower() not in SORT_FIELDS:
         raise HTTPException(
             status_code=404,
