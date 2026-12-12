@@ -61,3 +61,35 @@ def filter_student(
             filtered_students[student_id] = info
 
     return filtered_students
+
+
+SORT_FIELDS = ["marks", "age", "name"]
+SORT_ORDER = ["asc", "desc"]
+
+
+@app.get("/sort")
+def sort_students(sort_by: str, order: str):
+    if sort_by.lower() not in SORT_FIELDS:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Invalid sort_by field: {sort_by}, choose from {SORT_FIELDS}",
+        )
+
+    if order.lower() not in SORT_ORDER:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Invalid sort_order: {order}, choose from {SORT_ORDER}",
+        )
+
+    data = load_data()
+    students = []
+
+    for student_id, info in data.items():
+        info["id"] = student_id
+        students.append(info)
+
+    sorted_students = sorted(
+        students, key=lambda student: student[sort_by], reverse=order.lower() == "desc"
+    )
+
+    return sorted_students
