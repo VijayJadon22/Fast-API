@@ -16,7 +16,7 @@ BASEMODEL + TYPE HINTS
 We will describe a student once, python checks every student against it.
 """
 
-from pydantic import BaseModel, Field, EmailStr
+from pydantic import BaseModel, Field, EmailStr, field_validator
 
 
 class SimpleStudent(BaseModel):
@@ -64,4 +64,56 @@ class EmailStudent(BaseModel):
 
 
 s = EmailStudent(name="Kabir Singh", email="kabir@gmail.com")
-print(s)
+# print(s)
+
+"""
+STEP-5 FINAL STUDENT MODEL
+1. FIELD VALIDATOR
+"""
+
+
+class Student(BaseModel):
+    id: str = Field(..., description="ID of the student", examples=["S001"])
+    name: str = Field(
+        ..., description="Name of the student", min_length=2, max_length=50
+    )
+    age: int = Field(..., description="Age of the student", gt=0, le=30)
+    marks: int = Field(..., description="Marks of the student", gt=0, le=100)
+    course: str = Field("Python", max_length=50)
+    email: EmailStr
+
+    # CUSTOM RULE: Name must contain only letters and spaces
+    @field_validator("name")
+    @classmethod
+    def check_name(cls, value):
+        if not value.replace(" ", "").isalpha():
+            raise ValueError("Name must contain only letters and spaces.")
+        return value.title()
+
+    @field_validator("marks")
+    @classmethod
+    def check_pass(cls, value):
+        if value < 35:
+            raise ValueError("Marks must be at least 35 to pass.")
+        return value
+
+    @field_validator("course")
+    @classmethod
+    def check_course(cls, value):
+        if value.strip() == "" or not value.replace(" ", "").isalpha():
+            raise ValueError(
+                "Course name cannot be empty or contain special characters."
+            )
+        return value
+
+
+student = Student(
+    id="S001",
+    name="Kabir singh",
+    age=28,
+    course="Python",
+    marks=36,
+    email="kabir@gmail.com",
+)
+
+print(student)
