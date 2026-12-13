@@ -144,3 +144,23 @@ print(type(student))
 data = student.model_dump()
 print(data)
 print(type(data))
+
+"""
+STEP-7 -> Check our real data (students.json)
+Every student in our file will go through our Student Model
+"""
+
+import json
+
+
+with open("students.json", "r") as file:
+    raw_data = json.load(file)
+
+
+def check_each_record():
+    students = []
+    for student_id, info in raw_data.items():
+        s = Student(id=student_id, **info)
+        print(s)
+
+check_each_record()
