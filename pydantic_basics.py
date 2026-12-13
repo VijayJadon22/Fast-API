@@ -16,7 +16,7 @@ BASEMODEL + TYPE HINTS
 We will describe a student once, python checks every student against it.
 """
 
-from pydantic import BaseModel, Field, EmailStr, field_validator
+from pydantic import BaseModel, Field, EmailStr, field_validator, computed_field
 
 
 class SimpleStudent(BaseModel):
@@ -68,7 +68,8 @@ s = EmailStudent(name="Kabir Singh", email="kabir@gmail.com")
 
 """
 STEP-5 FINAL STUDENT MODEL
-1. FIELD VALIDATOR
+1. @field_validator -> FIELD VALIDATOR 
+2. computed_field -> a value pydantic calculates for us
 """
 
 
@@ -105,6 +106,21 @@ class Student(BaseModel):
                 "Course name cannot be empty or contain special characters."
             )
         return value
+
+    # Computed field
+    @computed_field
+    @property
+    def grade(self) -> str:
+        if self.marks >= 90:
+            return "A+"
+        elif self.marks >= 80:
+            return "A"
+        elif self.marks >= 70:
+            return "B"
+        elif self.marks >= 60:
+            return "C"
+        else:
+            return "D"
 
 
 student = Student(
