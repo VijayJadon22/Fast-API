@@ -128,8 +128,19 @@ student = Student(
     name="Kabir singh",
     age=28,
     course="Python",
-    marks=36,
+    marks=92,
     email="kabir@gmail.com",
 )
 
-print(student)
+# print(student)
+
+"""
+STEP-6 MODEL DUMP -> model_dump()
+Turn a model back into python dictionary (so that we can save it later)
+"""
+
+print(type(student))
+
+data = student.model_dump()
+print(data)
+print(type(data))
