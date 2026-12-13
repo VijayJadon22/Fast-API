@@ -16,7 +16,7 @@ BASEMODEL + TYPE HINTS
 We will describe a student once, python checks every student against it.
 """
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, EmailStr
 
 
 class SimpleStudent(BaseModel):
@@ -49,5 +49,19 @@ class RuleStudent(BaseModel):
     phone: str | None = None
 
 
-student = RuleStudent(name="Aarav Sharma", age=31, marks=98, phone="7389622322")
-print(student)
+student = RuleStudent(name="Aarav Sharma", age=28, marks=98, phone="7389622322")
+# print(student)
+
+"""
+STEP-4 EMAILSTR
+Checks if the text really looks like an email
+"""
+
+
+class EmailStudent(BaseModel):
+    name: str
+    email: EmailStr
+
+
+s = EmailStudent(name="Kabir Singh", email="kabir@gmail.com")
+print(s)
