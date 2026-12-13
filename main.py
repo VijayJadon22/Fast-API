@@ -29,6 +29,7 @@ def get_students():
     return load_data()
 
 
+# Implementing Path parameter
 @app.get("/student/{student_id}")
 def get_student_by_id(
     student_id: str = Path(..., description="The Id of the student", example="S001"),
@@ -45,6 +46,7 @@ def get_student_by_id(
     return data[student_id]
 
 
+# Filtering data on basis of query parameter
 @app.get("/filter")
 def filter_student(
     course: str = Query(
@@ -67,6 +69,7 @@ SORT_FIELDS = ["marks", "age", "name"]
 SORT_ORDER = ["asc", "desc"]
 
 
+# Implementing filtering on basis of two query parameters
 @app.get("/sort")
 def sort_students(
     sort_by: str = Query(
@@ -102,3 +105,24 @@ def sort_students(
     )
 
     return sorted_students
+
+
+# Trying to create a endpoint which implements Pagination
+@app.get("/paginated")
+def get_paginated_data(
+    page: int = Query(1, description="Page number", example=1),
+    limit: int = Query(
+        2, description="Defines the limit of data on a single page", example=2
+    ),
+):
+    data = load_data()
+    students = []
+    for student_id, info in data.items():
+        info["id"] = student_id
+        students.append(info)
+    start_index = (page - 1) * limit
+    end_index = start_index + limit
+
+    paginated_students = students[start_index:end_index]
+
+    return paginated_students
