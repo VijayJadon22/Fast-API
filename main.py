@@ -108,11 +108,15 @@ def sort_students(
 
 
 # Trying to create a endpoint which implements Pagination
-@app.get("/paginated")
+@app.get("/paginate")
 def get_paginated_data(
-    page: int = Query(1, description="Page Number", example=1),
+    page: int = Query(1, ge=1, description="Page Number", example=1),
     limit: int = Query(
-        2, description="Defines the limit of data on a single page", example=2
+        2,
+        ge=1,
+        le=100,
+        description="Defines the limit of data on a single page",
+        example=2,
     ),
 ):
     data = load_data()
@@ -126,7 +130,12 @@ def get_paginated_data(
     end_index = start_index + limit
 
     paginated_students = students[start_index:end_index]
-    return paginated_students
+    return {
+        "page": page,
+        "limit": limit,
+        "total_students": len(students),
+        "paginated": paginated_students,
+    }
 
 
 # @app.get("/paginated")
