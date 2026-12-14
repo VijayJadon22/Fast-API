@@ -15,9 +15,16 @@ def hello():
     return {"message": "Hello Greetings we are learning fastapi"}
 
 
+# HELPER FUNCTION - 1
 def load_data():
     with open("students.json", "r") as file:
         return json.load(file)
+
+
+# HELPER FUNCTION - 2
+def save_data(data):
+    with open("students.json", "w") as file:
+        json.dump(data, file, indent=4)  # indent=4 keeps the file readable
 
 
 def load_data_by_id(student_id):
@@ -212,5 +219,10 @@ If Bad Data -> Status Code -> 422
 
 
 @app.post("/create", status_code=201)
-def create_students():
-    pass
+def create_students(student: Student):
+    data = load_data()
+
+    data[student.id] = student.model_dump(exclude={"id", "grade"})
+
+    save_data(data)
+    return {"message": "Student created successfully", "student": student}
