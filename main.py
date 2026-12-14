@@ -222,6 +222,11 @@ If Bad Data -> Status Code -> 422
 def create_students(student: Student):
     data = load_data()
 
+    if student.id in data:
+        raise HTTPException(
+            status_code=409, detail=f"Student with ID {student.id} already exists."
+        )
+
     data[student.id] = student.model_dump(exclude={"id", "grade"})
 
     save_data(data)
