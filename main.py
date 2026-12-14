@@ -1,4 +1,5 @@
 from fastapi import FastAPI, HTTPException, Path, Query
+from pydantic import BaseModel, Field, EmailStr, field_validator, computed_field
 import json
 
 app = FastAPI()
@@ -156,3 +157,60 @@ def get_paginated_data(
 #     paginated_students = students[start_index:end_index]
 
 #     return paginated_students
+
+
+class Student(BaseModel):
+    id: str = Field(..., description="ID of the student", examples=["S001"])
+    name: str = Field(
+        ..., description="Name of the student", min_length=2, max_length=50
+    )
+    age: int = Field(..., description="Age of the student", gt=0, le=30)
+    marks: int = Field(..., description="Marks of the student", gt=0, le=100)
+    course: str = Field("Python", max_length=50)
+    email: EmailStr
+
+    @field_validator("name")
+    @classmethod
+    def check_name(cls, value):
+        if not value.replace(" ", "").isalpha():
+            raise ValueError("Name must contain only letters and spaces.")
+        return value.title()
+
+    @field_validator("marks")
+    @classmethod
+    def check_pass(cls, value):
+        if value < 35:
+            raise ValueError("Marks must be at least 35 to pass.")
+        return value
+
+    @computed_field
+    @property
+    def grade(self) -> str:
+        if self.marks >= 90:
+            return "A+"
+        elif self.marks >= 80:
+            return "A"
+        elif self.marks >= 70:
+            return "B"
+        elif self.marks >= 60:
+            return "C"
+        else:
+            return "D"
+
+
+# ///////////////////
+"""
+# Starting CRUD Operations From Here
+
+REQUEST BODY
+POST-> data comes in the body from client (a JSON object sent with the request)
+
+When a Function argument is a Pydantic Model, FastAPI reads it from the body and validates automatically.
+If Bad Data -> Status Code -> 422
+"""
+# ///////////////////
+
+
+@app.post("/create", status_code=201)
+def create_students():
+    pass
