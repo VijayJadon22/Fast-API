@@ -1,9 +1,9 @@
 {
     "S001": {
         "name": "Aarav Sharma",
-        "age": 25,
-        "course": "Django",
+        "age": 30,
         "marks": 100,
+        "course": "Django",
         "email": "aarav1234@example.com"
     },
     "S002": {
