@@ -233,9 +233,9 @@ def create_students(student: Student):
     return {"message": "Student created successfully", "student": student}
 
 
+# ///////////////////////////////
 # UPDATE STUDENT RECORD ROUTE
-
-
+# ///////////////////////////////
 class StudentUpdate(BaseModel):
     name: str | None = Field(None, min_length=2, max_length=50)
     age: int | None = Field(None, gt=0, le=30)
@@ -275,3 +275,27 @@ def update_student(
     save_data(data)
 
     return {"message": "Student Updated Successfully", "student": data[student_id]}
+
+
+# ///////////////////////////////
+# DELETE STUDENT RECORD ROUTE
+# ///////////////////////////////
+
+
+@app.delete("/delete/{student_id}")
+def delete_student(
+    student_id: str = Path(
+        ..., description="ID of the student to be deleted.", example="S001"
+    ),
+):
+    data = load_data()
+    if student_id not in data:
+        raise HTTPException(
+            status_code=404, detail=f"Student ID: {student_id} does not exist."
+        )
+
+    del data[student_id]
+
+    save_data(data)
+
+    return {"message": f"Student {student_id} deleted successfully."}
