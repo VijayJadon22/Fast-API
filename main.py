@@ -231,3 +231,47 @@ def create_students(student: Student):
 
     save_data(data)
     return {"message": "Student created successfully", "student": student}
+
+
+# UPDATE STUDENT RECORD ROUTE
+
+
+class StudentUpdate(BaseModel):
+    name: str | None = Field(None, min_length=2, max_length=50)
+    age: int | None = Field(None, gt=0, le=30)
+    course: str | None = Field(None, max_length=50)
+    marks: int | None = Field(None, ge=35, le=100)
+    email: EmailStr | None = None
+
+
+@app.put("/update/{student_id}")
+def update_student(
+    student_update: StudentUpdate,
+    student_id: str = Path(
+        ..., description="Id of the student to be created", example="S001"
+    ),
+):
+    data = load_data()  # load the data
+
+    if student_id not in data:
+        raise HTTPException(
+            status_code=404, detail=f"Student with ID: {student_id} does not exists."
+        )
+
+    # STEP-1 The Original student dictionary
+    existing_student = data[student_id]
+
+    # STEP-2 The Updated student dictionary
+    update_student = student_update.model_dump(exclude_unset=True)
+
+    # STEP-3 Copy the new/ updated values in front of the keys
+    for key, value in update_student.items():
+        existing_student[key] = value
+
+    # STEP-4 Check the final student again
+    student = Student(id=student_id, **existing_student)
+
+    data[student_id] = student.model_dump(exclude=["id", "grade"])
+    save_data(data)
+
+    return {"message": "Student Updated Successfully", "student": data[student_id]}
