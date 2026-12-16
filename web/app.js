@@ -226,7 +226,7 @@ async function loadTable() {
         "GET",
         `/paginate?page=${state.page}&limit=${state.limit}`,
       );
-      rows = data.students;
+      rows = data.paginated;
       total = data.total_students;
       serverPaged = true;
     }

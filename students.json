@@ -54,5 +54,12 @@
         "marks": 75,
         "course": "JAVA",
         "email": "rakesh@gmail.com"
+    },
+    "S010": {
+        "name": "Abhishek Jadon",
+        "age": 29,
+        "marks": 67,
+        "course": "Web Development",
+        "email": "abhi@gmail.com"
     }
 }

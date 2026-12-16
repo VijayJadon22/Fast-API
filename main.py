@@ -5,6 +5,15 @@ from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI()
 
+# CORS-> CROSS ORIGIN RESOURCE SHARING
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_headers=["*"],
+    allow_methods=["*"],
+)
+
 
 @app.get("/")
 def greet():
@@ -39,7 +48,7 @@ def get_students():
 
 
 # Implementing Path parameter
-@app.get("/student/{student_id}")
+@app.get("/students/{student_id}")
 def get_student_by_id(
     student_id: str = Path(..., description="The Id of the student", example="S001"),
 ):
