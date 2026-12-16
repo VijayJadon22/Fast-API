@@ -8,6 +8,7 @@ requires-python = ">=3.10"
 dependencies = [
     "fastapi>=0.162.5",
     "pydantic[email]>=2.14.4",
+    "streamlit>=1.65.0",
     "uvicorn[standard]>=0.54.0",
 ]
 

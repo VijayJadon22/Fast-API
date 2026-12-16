@@ -1,6 +1,7 @@
 from fastapi import FastAPI, HTTPException, Path, Query
 from pydantic import BaseModel, Field, EmailStr, field_validator, computed_field
 import json
+from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI()
 
@@ -32,7 +33,7 @@ def load_data_by_id(student_id):
         return json.load(file)[student_id]
 
 
-@app.get("/students")
+@app.get("/student")
 def get_students():
     return load_data()
 
