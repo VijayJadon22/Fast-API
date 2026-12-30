@@ -43,30 +43,34 @@ def get_student(
 # //////////////////////// #
 
 
-@app.get("/filter")
-def filter_student(
-    course: str = Query(
-        None,
-        description="Show only students in this course",
-        example="Python",
-    ),
-):
-    data = load_data()
+# @app.get("/filter")
+# def filter_student(
+#     course: str = Query(
+#         None,
+#         description="Show only students in this course",
+#         example="Python",
+#     ),
+# ):
+#     data = load_data()
 
-    if course is None:
-        return data
+#     if course is None:
+#         return data
 
-    filtered_students = {}
+#     filtered_students = {}
 
-    for student_id, info in data.items():
-        if info["course"].lower() == course.lower():
-            filtered_students[student_id] = info
+#     for student_id, info in data.items():
+#         if info["course"].lower() == course.lower():
+#             filtered_students[student_id] = info
 
-    if filtered_students:
-        return {"status": "success", "students": filtered_students}
-    else:
-        return {"status": "success", "students": {}}
+#     if filtered_students:
+#         return {"status": "success", "students": filtered_students}
+#     else:
+#         return {"status": "success", "students": {}}
 
+
+# //////////////////////// #
+# Express ~ JAVASCRIPT Equivalent of the API
+# //////////////////////// #
 """
 /* JAVASCRIPT Equivalent of the API */
 
@@ -88,3 +92,36 @@ app.get("/filter",(req,res)=>{
     return res.json(filteredStudents);
 })
 """
+
+# //////////////////////// #
+# REVISING - MULTIPLE QUERY PARAMETER
+# //////////////////////// #
+
+
+@app.get("/filter")
+def filter_student(
+    course: str = Query(
+        None,
+        description="Show only students in this course",
+        example="Python",
+    ),
+    age: int = Query(
+        None, description="Age of the students to be filtered above", example=25
+    ),
+):
+    data = load_data()
+    if course is None and age is None:
+        return {"status": "success", "students": data}
+
+    filtered_students = {}
+
+    for student_id, info in data.items():
+        if course is not None and info["course"].lower() != course.lower():
+            continue
+
+        if age is not None and info["age"] < age:
+            continue
+
+        filtered_students[student_id] = info
+
+    return {"status": "success", "students": filtered_students}
