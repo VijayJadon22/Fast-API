@@ -1,5 +1,6 @@
 from fastapi import FastAPI, Path, HTTPException, Query
 import json
+import math
 
 app = FastAPI()
 
@@ -170,3 +171,40 @@ def sort_students(
         sorted_dict[student_id] = student
 
     return {"status": "success", "students": sorted_dict}
+
+
+# //////////////////////// #
+# PAGINATION - MULTIPLE QUERY PARAMETER
+# //////////////////////// #
+
+
+@app.get("/paginate")
+def paginate_student(
+    page: int = Query(
+        1, ge=1, le=100, description="Page number which user wants to see", examples=[2]
+    ),
+    limit: int = Query(
+        3, ge=1, le=100, description="Limit of students per page", examples=[3]
+    ),
+):
+    data = load_data()
+
+    student_dict = {}
+    for student_id, info in data.items():
+        student_dict[student_id] = {"id": student_id, **info}
+
+    student_list = list(student_dict.values())
+
+    start_index = (page - 1) * limit
+    end_index = start_index + limit
+
+    paginated_students_list = student_list[start_index:end_index]
+
+    return {
+        "status": "success",
+        "page": page,
+        "limit": limit,
+        "total_students": len(student_list),
+        "total_pages": math.ceil(len(student_list)/limit),
+        "students": paginated_students_list,
+    }
