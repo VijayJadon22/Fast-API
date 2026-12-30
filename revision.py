@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Path, HTTPException
+from fastapi import FastAPI, Path, HTTPException, Query
 import json
 
 app = FastAPI()
@@ -21,6 +21,9 @@ def get_students():
     return {"status": "success", "students": students}
 
 
+# //////////// #
+# REVISING - PATH PARAMETER
+# //////////// #
 @app.get("/students/{student_id}")
 def get_student(
     student_id: str = Path(
@@ -33,3 +36,55 @@ def get_student(
             status_code=404, detail=f"Student with ID: {student_id} does not exist."
         )
     return {"status": "Success", "student": {**students[student_id], "id": student_id}}
+
+
+# //////////////////////// #
+# REVISING - QUERY PARAMETER
+# //////////////////////// #
+
+
+@app.get("/filter")
+def filter_student(
+    course: str = Query(
+        None,
+        description="Show only students in this course",
+        example="Python",
+    ),
+):
+    data = load_data()
+
+    if course is None:
+        return data
+
+    filtered_students = {}
+
+    for student_id, info in data.items():
+        if info["course"].lower() == course.lower():
+            filtered_students[student_id] = info
+
+    if filtered_students:
+        return {"status": "success", "students": filtered_students}
+    else:
+        return {"status": "success", "students": {}}
+
+"""
+/* JAVASCRIPT Equivalent of the API */
+
+app.get("/filter",(req,res)=>{
+    const {course}=req.query;
+    const data=load_data();
+
+    if (!course){
+        return res.json(data);
+    }
+
+    const filteredStudents={};
+
+    for (const [student_id,info] of Object.entries(data)){
+        if(info.course.toLowerCase()===course.toLowerCase()){
+            filteredStudents[student_id]=info;
+        }
+    }
+    return res.json(filteredStudents);
+})
+"""
