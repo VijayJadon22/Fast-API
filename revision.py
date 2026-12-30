@@ -125,3 +125,48 @@ def filter_student(
         filtered_students[student_id] = info
 
     return {"status": "success", "students": filtered_students}
+
+
+# //////////////////////// #
+# SORTING - MULTIPLE QUERY PARAMETER
+# //////////////////////// #
+
+
+@app.get("/sort")
+def sort_students(
+    sort_by: str = Query(
+        "marks", description="Key by which sorting needs to be done", example="marks"
+    ),
+    order: str = Query("asc", description="Order of sorting", example="desc"),
+):
+    data = load_data()
+
+    SORT_FIELDS = ["marks", "age", "name"]
+    SORT_ORDER = ["asc", "desc"]
+
+    if sort_by.lower() not in SORT_FIELDS:
+        raise HTTPException(status_code=400, detail="Invalid sorting field")
+
+    if order.lower() not in SORT_ORDER:
+        raise HTTPException(status_code=400, detail="Invalid sorting order")
+
+    student_dict = {}
+
+    for student_id, info in data.items():
+        student_dict[student_id] = {"id": student_id, **info}
+
+    student_list = list(student_dict.values())  # as sorting works on list
+
+    sorted_list = sorted(
+        student_list,
+        key=lambda student: student[sort_by.lower()],
+        reverse=order.lower() == "desc",
+    )
+
+    sorted_dict = {}
+
+    for student in sorted_list:
+        student_id = student.pop("id")
+        sorted_dict[student_id] = student
+
+    return {"status": "success", "students": sorted_dict}
