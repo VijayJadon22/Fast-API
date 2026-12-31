@@ -205,6 +205,36 @@ def paginate_student(
         "page": page,
         "limit": limit,
         "total_students": len(student_list),
-        "total_pages": math.ceil(len(student_list)/limit),
+        "total_pages": math.ceil(len(student_list) / limit),
         "students": paginated_students_list,
     }
+
+
+# //////////////////////// #
+# SEARCH - MULTIPLE QUERY PARAMETER
+# //////////////////////// #
+
+
+@app.get("/student/search")
+def search_keyword(
+    keyword: str | None = Query(
+        None, description="Keyword that needs to be searched", examples=["GMAIL"]
+    ),
+):
+    data = load_data()
+
+    if keyword is None:
+        return {"status": "success", "students": data}
+
+    keyword = keyword.strip().lower()
+
+    if keyword == "":
+        raise HTTPException(status_code=400, detail="Invalid input")
+
+    matching_students = {}
+
+    for student_id, info in data.items():
+        if keyword in info["name"].lower() or keyword in info["email"].lower():
+            matching_students[student_id] = {"id": student_id, **info}
+
+    return {"status": "success", "students": list(matching_students.values())}
