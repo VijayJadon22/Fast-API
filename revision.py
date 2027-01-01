@@ -264,8 +264,12 @@ def combine_api(
         description="Order which is descending or ascending",
         examples=["asc", "desc"],
     ),
-    page: int = Query(1, description="The page which user wants", examples=[1]),
-    limit: int = Query(3, description="Limit of students on 1 page", examples=[3]),
+    page: int = Query(
+        1, ge=1, le=100, description="The page which user wants", examples=[1]
+    ),
+    limit: int = Query(
+        3, ge=1, le=10, description="Limit of students on 1 page", examples=[3]
+    ),
 ):
     data = load_data()
 
@@ -274,79 +278,47 @@ def combine_api(
 
     students_dict = {}
 
-    if course is None and sort_by is None:
-        for student_id, info in data.items():
-            students_dict[student_id] = {"id": student_id, **info}
-
-        students_list = list(students_dict.values())
-        ordered_students = sorted(
-            students_list,
-            key=lambda student: student["marks"],
-            reverse=order == "asc",
-        )
-
-        sliced_students = ordered_students[start_index:end_index]
-
-        return {"status": "success", "students": sliced_students}
-
     COURSES = ["java", "web development", "fastapi", "data science", "django"]
     SORT_BY = ["marks", "age", "name"]
     ORDER = ["asc", "desc"]
 
-    if course is None and sort_by is not None:
-        if sort_by.strip().lower() not in SORT_BY:
-            raise HTTPException(status_code=400, detail="Invalid sort_by field")
+    if sort_by is not None:
+        sort_by = sort_by.strip().lower()
+        if sort_by not in SORT_BY:
+            raise HTTPException(status_code=400, detail=f"Invalid sort_by {sort_by}")
+    else:
+        sort_by = "marks"
+
+    if order.strip().lower() not in ORDER:
+        raise HTTPException(status_code=400, detail=f"Invalid order {order}")
+    else:
+        order = order.strip().lower()
+
+    if course is not None:
+        course = course.strip().lower()
+        if course not in COURSES:
+            raise HTTPException(status_code=400, detail=f"Invalid course {course}")
 
         for student_id, info in data.items():
-            students_dict[student_id] = {"id": student_id, **info}
-
-        students_list = list(students_dict.values())
-        ordered_students = sorted(
-            students_list,
-            key=lambda student: student[sort_by.lower()],
-            reverse=order.lower == "asc",
-        )
-
-        sliced_students = ordered_students[start_index:end_index]
-
-        return {"status": "success", "students": sliced_students}
-
-    if sort_by is None and course is not None:
-        if course.strip().lower() not in COURSES:
-            raise HTTPException(status_code=400, detail="Invalid course field")
-
-        for student_id, info in data.items():
-            if info["course"].lower() == course.strip().lower():
+            if info["course"] == course:
                 students_dict[student_id] = {"id": student_id, **info}
-
-        students_list = list(students_dict.values())
-
-        ordered_students = sorted(
-            students_list,
-            key=lambda student: student["marks"],
-            reverse=order.lower() == "asc",
-        )
-        sliced_students = ordered_students[start_index:end_index]
-
-        return {"status": "success", "students": sliced_students}
-
-    if course.strip().lower() not in COURSES:
-        raise HTTPException(status_code=400, detail="Invalid course field")
-
-    if sort_by.strip().lower() not in SORT_BY:
-        raise HTTPException(status_code=400, detail="Invalid sort_by field")
-
-    for student_id, info in data.items():
-        if info["course"].lower() == course.strip().lower():
+    else:
+        for student_id, info in data.items():
             students_dict[student_id] = {"id": student_id, **info}
 
     students_list = list(students_dict.values())
 
-    ordered_students = sorted(
+    sorted_list = sorted(
         students_list,
-        key=lambda student: student[sort_by.lower()],
-        reverse=order.lower() == "asc",
+        key=lambda student: student[sort_by],
+        reverse=order == "desc",
     )
-    sliced_students = ordered_students[start_index:end_index]
 
-    return {"status": "success", "students": sliced_students}
+    paginated_students = sorted_list[start_index:end_index]
+
+    return {
+        "status": "success",
+        "students": paginated_students,
+        "total_students": len(students_list),
+        "total_pages": math.ceil(len(students_list) / limit),
+    }
