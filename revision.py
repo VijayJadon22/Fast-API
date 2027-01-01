@@ -250,18 +250,25 @@ def search_keyword(
 
 
 @app.get("/students/browse")
-def combine_api(
+def browse_students(
     course: str | None = Query(
-        None, description="Name of the course", examples=["JAVA"]
-    ),
-    sort_by: str | None = Query(
         None,
-        description="Field by which sorting needs to be done",
+        description="Filter students by course",
+        examples=["JAVA"],
+    ),
+    keyword: str | None = Query(
+        None,
+        description="Search by student name or email",
+        examples=["Aarav"],
+    ),
+    sort_by: str = Query(
+        "marks",
+        description="Field used for sorting",
         examples=["marks", "age", "name"],
     ),
     order: str = Query(
         "asc",
-        description="Order which is descending or ascending",
+        description="Sorting order",
         examples=["asc", "desc"],
     ),
     page: int = Query(
@@ -273,52 +280,81 @@ def combine_api(
 ):
     data = load_data()
 
+    # 1. Normalize query parameters
+    course = course.strip().lower() if course else None
+    keyword = keyword.strip().lower() if keyword else None
+    sort_by = sort_by.strip().lower()
+    order = order.strip().lower()
+
+    # 2. Validate query parameters
+    valid_courses = {
+        "java",
+        "web development",
+        "fastapi",
+        "data science",
+        "django",
+    }
+    valid_sort_fields = {"marks", "age", "name"}
+    valid_orders = {"asc", "desc"}
+
+    if course is not None and course not in valid_courses:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid course: {course}",
+        )
+
+    if sort_by not in valid_sort_fields:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid sort_by: {sort_by}",
+        )
+
+    if order not in valid_orders:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid sorting order: {order}",
+        )
+
+    # 3. Convert dictionary into a list
+    students = [{"id": student_id, **info} for student_id, info in data.items()]
+
+    # 4. Filter students
+    if course is not None:
+        students = [
+            student for student in students if student["course"].lower() == course
+        ]
+
+    # 5. Search students
+    if keyword:
+        students = [
+            student
+            for student in students
+            if keyword in student["name"].lower() or keyword in student["email"].lower()
+        ]
+
+    # 6. Sort students
+    students = sorted(
+        students,
+        key=lambda student: student[sort_by],
+        reverse=(order == "desc"),
+    )
+
+    # 7. Calculate totals before pagination
+    total_students = len(students)
+    total_pages = math.ceil(len(students) / limit)
+
+    # 8. Paginate
     start_index = (page - 1) * limit
     end_index = start_index + limit
 
-    students_dict = {}
+    paginated_students = students[start_index:end_index]
 
-    COURSES = ["java", "web development", "fastapi", "data science", "django"]
-    SORT_BY = ["marks", "age", "name"]
-    ORDER = ["asc", "desc"]
-
-    if sort_by is not None:
-        sort_by = sort_by.strip().lower()
-        if sort_by not in SORT_BY:
-            raise HTTPException(status_code=400, detail=f"Invalid sort_by {sort_by}")
-    else:
-        sort_by = "marks"
-
-    if order.strip().lower() not in ORDER:
-        raise HTTPException(status_code=400, detail=f"Invalid order {order}")
-    else:
-        order = order.strip().lower()
-
-    if course is not None:
-        course = course.strip().lower()
-        if course not in COURSES:
-            raise HTTPException(status_code=400, detail=f"Invalid course {course}")
-
-        for student_id, info in data.items():
-            if info["course"] == course:
-                students_dict[student_id] = {"id": student_id, **info}
-    else:
-        for student_id, info in data.items():
-            students_dict[student_id] = {"id": student_id, **info}
-
-    students_list = list(students_dict.values())
-
-    sorted_list = sorted(
-        students_list,
-        key=lambda student: student[sort_by],
-        reverse=order == "desc",
-    )
-
-    paginated_students = sorted_list[start_index:end_index]
-
+    # 9. Return response
     return {
         "status": "success",
+        "total_students": total_students,
+        "total_pages": total_pages,
+        "page": page,
+        "limit": limit,
         "students": paginated_students,
-        "total_students": len(students_list),
-        "total_pages": math.ceil(len(students_list) / limit),
     }
